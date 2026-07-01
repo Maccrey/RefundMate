@@ -37,11 +37,14 @@ export const POST = Webhooks({
       refundedAt: FieldValue.serverTimestamp()
     }, { merge: true });
     if (data?.taskId && data?.optionCode) {
-      await getAdminDb().collection("returnTasks").doc(data.taskId).collection("entitlements").doc(data.optionCode).set({
+      const taskRef = getAdminDb().collection("returnTasks").doc(data.taskId);
+      await taskRef.collection("entitlements").doc(data.optionCode).set({
         active: false,
         revokedAt: FieldValue.serverTimestamp(),
-        revokeReason: "polar_refund"
+        revokeReason: "polar_refund",
+        revokedOrderId: order.id
       }, { merge: true });
+      await taskRef.set({ updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     }
   }
 });

@@ -57,7 +57,10 @@ export async function grantTaskEntitlement(input: {
       status: "paid",
       paidAt: FieldValue.serverTimestamp()
     });
-    tx.set(taskRef, { updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    tx.set(taskRef, {
+      lastPaidOptionCode: input.option.code,
+      updatedAt: FieldValue.serverTimestamp()
+    }, { merge: true });
   });
 }
 
