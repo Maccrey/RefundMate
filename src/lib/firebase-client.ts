@@ -5,9 +5,7 @@ let app: FirebaseApp | null = null;
 let auth: Auth | null = null;
 let provider: GoogleAuthProvider | null = null;
 
-function getFirebaseApp() {
-  if (app) return app;
-
+function getFirebaseConfig() {
   const firebaseConfig = {
     apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
     authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
@@ -17,6 +15,21 @@ function getFirebaseApp() {
     appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
   };
 
+  return firebaseConfig;
+}
+
+export function getFirebaseClientConfigError() {
+  const firebaseConfig = getFirebaseConfig();
+  if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+    return "Firebase Client 환경변수가 설정되지 않았습니다.";
+  }
+  return null;
+}
+
+function getFirebaseApp() {
+  if (app) return app;
+
+  const firebaseConfig = getFirebaseConfig();
   if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
     throw new Error("Firebase Client 환경변수가 설정되지 않았습니다.");
   }

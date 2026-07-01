@@ -8,6 +8,7 @@ import {
   type User
 } from "firebase/auth";
 import {
+  getFirebaseClientConfigError,
   getFirebaseAuth,
   getGoogleProvider
 } from "@/lib/firebase-client";
@@ -15,10 +16,15 @@ import {
 export function AuthButton() {
   const [user, setUser] = useState<User | null>(null);
   const [busy, setBusy] = useState(false);
+  const configError = getFirebaseClientConfigError();
 
-  useEffect(() => onAuthStateChanged(getFirebaseAuth(), setUser), []);
+  useEffect(() => {
+    if (configError) return;
+    return onAuthStateChanged(getFirebaseAuth(), setUser);
+  }, [configError]);
 
   async function login() {
+    if (configError) return;
     setBusy(true);
     try {
       await signInWithPopup(getFirebaseAuth(), getGoogleProvider());
@@ -28,6 +34,7 @@ export function AuthButton() {
   }
 
   async function logout() {
+    if (configError) return;
     setBusy(true);
     try {
       await signOut(getFirebaseAuth());
@@ -40,6 +47,14 @@ export function AuthButton() {
     return (
       <button className="button secondary" onClick={logout} disabled={busy}>
         로그아웃
+      </button>
+    );
+  }
+
+  if (configError) {
+    return (
+      <button className="button secondary" disabled title={configError}>
+        Firebase 설정 필요
       </button>
     );
   }
