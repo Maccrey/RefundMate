@@ -12,6 +12,7 @@ import { ScenarioPanel } from "@/components/ScenarioPanel";
 import { LiveCoachChat } from "@/components/LiveCoachChat";
 import { TaskProgress } from "@/components/TaskProgress";
 import { defaultChecklistItems } from "@/lib/task-checklist";
+import { statusLabel } from "@/lib/status-label";
 
 function TaskDetailInner({ taskId }: { taskId: string }) {
   const [data, setData] = useState<TaskDetailResponse | null>(null);
@@ -74,7 +75,7 @@ function TaskDetailInner({ taskId }: { taskId: string }) {
     <div className="stack">
       <section className="taskTitleBar">
         <div><Link href="/dashboard" className="backLink">← 내 태스크</Link><h1>{task.title}</h1><p>{task.platform} · {task.input.productCategory} · {task.input.purchaseAmount.toLocaleString()}원</p></div>
-        <span className={`statusPill status-${task.status}`}>{task.status === "completed" ? "환불 완료" : "진행 중"}</span>
+        <span className={`statusPill status-${task.status}`}>{statusLabel[task.status]}</span>
       </section>
 
       {diagnosis && <section className="diagnosisLayout">

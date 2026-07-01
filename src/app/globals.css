@@ -187,12 +187,13 @@ summary { cursor: pointer; font-weight: 800; }
 .checklistGrid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; }
 .checkItem { display: flex; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
 .checkItem input { width: auto; }
+.checkItem.readonly { color: var(--muted); background: #f8fafc; }
 .successIcon { margin: 0 auto 18px; width: 70px; height: 70px; display: grid; place-items: center; border-radius: 50%; background: #e6f7ef; color: var(--success); font-size: 34px; font-weight: 900; }
 @media (max-width: 900px) {
   .homeHero, .whyNoVoice, .diagnosisLayout { grid-template-columns: 1fr; }
   .heroMock { max-width: 480px; }
   .featureGrid.four, .optionGrid { grid-template-columns: repeat(2,1fr); }
-  .stepper { overflow-x: auto; grid-template-columns: repeat(8,100px); padding-bottom: 10px; }
+  .stepper { overflow-x: auto; grid-template-columns: repeat(9,100px); padding-bottom: 10px; }
 }
 @media (max-width: 680px) {
   .container { width: min(100% - 22px,1160px); padding-top: 20px; }
@@ -210,6 +211,8 @@ summary { cursor: pointer; font-weight: 800; }
   .featureGrid, .featureGrid.four, .metricGrid, .formGrid, .toggleGrid, .factColumns, .optionGrid, .replyAlternatives, .checklistGrid { grid-template-columns: 1fr; }
   .dashboardHero, .taskTitleBar, .sectionHeader { align-items: stretch; flex-direction: column; }
   .dashboardHero .button { width: 100%; }
+  .dashboardHero .row, .taskTitleBar .row, .sectionHeader .row { width: 100%; }
+  .button { min-height: 44px; text-align: center; }
   .taskCard { grid-template-columns: auto 1fr; gap: 12px; padding: 15px; }
   .taskCard .arrow { display: none; }
   .taskMain .between { align-items: flex-start; flex-direction: column; }
@@ -223,4 +226,7 @@ summary { cursor: pointer; font-weight: 800; }
   .scoreCircle strong { font-size: 48px; }
   .quickChips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
   .quickChips button { white-space: nowrap; }
+  .optionCard .button, .formActions .button { width: 100%; }
+  .formActions { flex-direction: column-reverse; }
+  .checkItem { align-items: flex-start; overflow-wrap: anywhere; }
 }

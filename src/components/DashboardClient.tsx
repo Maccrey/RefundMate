@@ -8,19 +8,7 @@ import { authFetch } from "@/lib/auth-fetch";
 import type { ReturnTask } from "@/lib/client-types";
 import { AuthGate } from "@/components/AuthGate";
 import { PortalButton } from "@/components/PortalButton";
-
-const statusLabel: Record<string, string> = {
-  draft: "설문 작성",
-  diagnosed: "진단 완료",
-  preparing: "반품 준비",
-  contacted: "판매자 연락",
-  waiting_seller: "답변 대기",
-  approved: "반품 승인",
-  return_shipping: "상품 반송",
-  refund_pending: "환불 대기",
-  completed: "환불 완료",
-  closed: "종료"
-};
+import { statusLabel } from "@/lib/status-label";
 
 function DashboardInner() {
   const [tasks, setTasks] = useState<ReturnTask[]>([]);
@@ -72,7 +60,7 @@ function DashboardInner() {
             <Link key={task.id} href={`/tasks/${task.id}`} className="taskCard">
               <div className="taskIcon">↩</div>
               <div className="taskMain">
-                <div className="row between"><h3>{task.title}</h3><span className={`statusPill status-${task.status}`}>{statusLabel[task.status] || task.status}</span></div>
+                <div className="row between"><h3>{task.title}</h3><span className={`statusPill status-${task.status}`}>{statusLabel[task.status]}</span></div>
                 <p>{task.platform} · {task.input?.productCategory || "상품"}</p>
                 {task.diagnosis && <div className="miniScore"><span>AI 추정 가능성</span><b>{task.diagnosis.estimatedProbability}%</b></div>}
               </div>
