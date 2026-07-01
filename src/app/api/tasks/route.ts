@@ -2,6 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { requireUser, errorResponse } from "@/lib/auth-server";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { returnTaskInputSchema } from "@/lib/task-schema";
+import { serializeFirestoreDoc } from "@/lib/api-response";
 
 export const runtime = "nodejs";
 
@@ -15,12 +16,12 @@ export async function GET(request: Request) {
       .limit(50)
       .get();
     const tasks = snapshot.docs.map((doc) => {
-      const data = doc.data();
+      const data = serializeFirestoreDoc(doc.data());
       return {
         id: doc.id,
         ...data,
-        createdAt: data.createdAt?.toDate?.()?.toISOString?.() ?? null,
-        updatedAt: data.updatedAt?.toDate?.()?.toISOString?.() ?? null
+        createdAt: data.createdAt ?? null,
+        updatedAt: data.updatedAt ?? null
       };
     });
     return Response.json({ tasks });

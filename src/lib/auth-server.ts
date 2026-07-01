@@ -1,4 +1,5 @@
 import type { DecodedIdToken } from "firebase-admin/auth";
+import { ZodError } from "zod";
 import { getAdminAuth } from "@/lib/firebase-admin";
 
 export class HttpError extends Error {
@@ -28,6 +29,14 @@ export async function requireUser(request: Request): Promise<DecodedIdToken> {
 export function errorResponse(error: unknown) {
   if (error instanceof HttpError) {
     return Response.json({ error: error.message }, { status: error.status });
+  }
+
+  if (error instanceof ZodError) {
+    const detail = error.issues[0]?.message;
+    return Response.json(
+      { error: detail ? `입력값을 확인해 주세요: ${detail}` : "입력값을 확인해 주세요." },
+      { status: 400 }
+    );
   }
 
   console.error("Unhandled API error", error);

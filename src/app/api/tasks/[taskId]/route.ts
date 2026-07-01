@@ -2,6 +2,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { requireUser, errorResponse } from "@/lib/auth-server";
 import { getEntitlements, getOwnedTask } from "@/lib/task-store";
 import { taskPatchSchema } from "@/lib/task-schema";
+import { serializeFirestoreDoc } from "@/lib/api-response";
 
 export const runtime = "nodejs";
 
@@ -11,7 +12,10 @@ export async function GET(request: Request, context: { params: Promise<{ taskId:
     const { taskId } = await context.params;
     const { data } = await getOwnedTask(taskId, user.uid);
     const entitlements = await getEntitlements(taskId);
-    return Response.json({ task: data, entitlements });
+    return Response.json({
+      task: serializeFirestoreDoc(data),
+      entitlements: serializeFirestoreDoc(entitlements)
+    });
   } catch (error) {
     return errorResponse(error);
   }
