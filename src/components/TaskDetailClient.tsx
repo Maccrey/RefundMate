@@ -11,6 +11,7 @@ import { OptionCards } from "@/components/OptionCards";
 import { ScenarioPanel } from "@/components/ScenarioPanel";
 import { LiveCoachChat } from "@/components/LiveCoachChat";
 import { TaskProgress } from "@/components/TaskProgress";
+import { defaultChecklistItems } from "@/lib/task-checklist";
 
 function TaskDetailInner({ taskId }: { taskId: string }) {
   const [data, setData] = useState<TaskDetailResponse | null>(null);
@@ -44,6 +45,31 @@ function TaskDetailInner({ taskId }: { taskId: string }) {
 
   const { task, entitlements } = data;
   const diagnosis = task.diagnosis;
+  const checklistItems = task.checklistItems?.length ? task.checklistItems : defaultChecklistItems;
+
+  async function toggleChecklist(itemId: string, completed: boolean) {
+    if (!data) return;
+    setData({
+      ...data,
+      task: {
+        ...data.task,
+        checklistItems: checklistItems.map((item) => item.id === itemId ? { ...item, completed } : item)
+      }
+    });
+    try {
+      const response = await authFetch(`/api/tasks/${taskId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ checklistItemId: itemId, checklistCompleted: completed })
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || "체크리스트를 저장하지 못했습니다.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "체크리스트를 저장하지 못했습니다.");
+      setData(data);
+    }
+  }
+
   return (
     <div className="stack">
       <section className="taskTitleBar">
@@ -74,10 +100,21 @@ function TaskDetailInner({ taskId }: { taskId: string }) {
       <section className="panel">
         <h2>다음 행동 체크리스트</h2>
         <div className="checklistGrid">
-          {(diagnosis?.nextActions || ["판매자에게 반품 의사를 전달하세요.", "주문내역과 상품 사진을 준비하세요."]).map((item, index) => <label key={`${item}-${index}`} className="checkItem"><input type="checkbox" /> <span>{item}</span></label>)}
-          <label className="checkItem"><input type="checkbox" /> <span>반품 승인 여부와 접수번호 기록</span></label>
-          <label className="checkItem"><input type="checkbox" /> <span>반송 송장번호 저장</span></label>
-          <label className="checkItem"><input type="checkbox" /> <span>환불 입금 확인 후 완료 처리</span></label>
+          {checklistItems.map((item) => (
+            <label key={item.id} className="checkItem">
+              <input
+                type="checkbox"
+                checked={item.completed}
+                onChange={(event) => toggleChecklist(item.id, event.target.checked)}
+              />
+              <span>{item.label}</span>
+            </label>
+          ))}
+          {diagnosis?.nextActions.map((item, index) => (
+            <div key={`${item}-${index}`} className="checkItem readonly">
+              <span>{item}</span>
+            </div>
+          ))}
         </div>
       </section>
     </div>

@@ -3,6 +3,7 @@ import { requireUser, errorResponse } from "@/lib/auth-server";
 import { getEntitlements, getOwnedTask } from "@/lib/task-store";
 import { taskPatchSchema } from "@/lib/task-schema";
 import { serializeFirestoreDoc } from "@/lib/api-response";
+import { updateChecklistItem } from "@/lib/task-checklist";
 
 export const runtime = "nodejs";
 
@@ -26,9 +27,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ taskI
     const user = await requireUser(request);
     const { taskId } = await context.params;
     const patch = taskPatchSchema.parse(await request.json());
-    const { ref } = await getOwnedTask(taskId, user.uid);
+    const { ref, data } = await getOwnedTask(taskId, user.uid);
     const update: Record<string, unknown> = { updatedAt: FieldValue.serverTimestamp() };
     if (patch.status) update.status = patch.status;
+    if (patch.checklistItemId && patch.checklistCompleted !== undefined) {
+      update.checklistItems = updateChecklistItem(data.checklistItems, patch.checklistItemId, patch.checklistCompleted);
+    }
     if (patch.note) {
       const timelineRef = ref.collection("timeline").doc();
       await timelineRef.set({

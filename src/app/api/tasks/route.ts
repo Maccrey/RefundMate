@@ -3,6 +3,7 @@ import { requireUser, errorResponse } from "@/lib/auth-server";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { returnTaskInputSchema } from "@/lib/task-schema";
 import { serializeFirestoreDoc } from "@/lib/api-response";
+import { defaultChecklistItems } from "@/lib/task-checklist";
 
 export const runtime = "nodejs";
 
@@ -41,6 +42,7 @@ export async function POST(request: Request) {
       title: input.title,
       platform: input.platform,
       status: "draft",
+      checklistItems: defaultChecklistItems,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()
     });

@@ -163,7 +163,14 @@ export const taskStatusValues = [
 
 export const taskPatchSchema = z.object({
   status: z.enum(taskStatusValues).optional(),
-  note: z.string().trim().max(1000).optional()
+  note: z.string().trim().max(1000).optional(),
+  checklistItemId: z.string().trim().min(1).max(80).optional(),
+  checklistCompleted: z.boolean().optional()
+}).refine((value) => (
+  (value.checklistItemId === undefined && value.checklistCompleted === undefined) ||
+  (value.checklistItemId !== undefined && value.checklistCompleted !== undefined)
+), {
+  message: "체크리스트 항목과 완료 여부를 함께 보내 주세요."
 });
 
 export type TaskStatus = (typeof taskStatusValues)[number];

@@ -1,4 +1,5 @@
 import type { ChatReply, Diagnosis, ReturnTaskInput, Scenario, TaskStatus } from "@/lib/task-schema";
+import type { ChecklistItem } from "@/lib/task-checklist";
 
 export type ReturnTask = {
   id: string;
@@ -8,6 +9,7 @@ export type ReturnTask = {
   input: ReturnTaskInput;
   diagnosis?: Diagnosis;
   scenario?: Scenario;
+  checklistItems?: ChecklistItem[];
   createdAt?: string | null;
   updatedAt?: string | null;
 };
