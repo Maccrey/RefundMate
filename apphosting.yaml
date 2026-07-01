@@ -1,0 +1,9 @@
+# Firebase App Hosting runtime settings.
+# Secret/API values are configured in Firebase Console > App Hosting > Backend > Environment,
+# or with `firebase apphosting:secrets:set` and secret references added here.
+runConfig:
+  minInstances: 0
+  maxInstances: 10
+  concurrency: 40
+  cpu: 1
+  memoryMiB: 512

@@ -1,0 +1,50 @@
+import { FieldValue } from "firebase-admin/firestore";
+import { requireUser, errorResponse } from "@/lib/auth-server";
+import { getAdminDb } from "@/lib/firebase-admin";
+import { returnTaskInputSchema } from "@/lib/task-schema";
+
+export const runtime = "nodejs";
+
+export async function GET(request: Request) {
+  try {
+    const user = await requireUser(request);
+    const snapshot = await getAdminDb()
+      .collection("returnTasks")
+      .where("userId", "==", user.uid)
+      .orderBy("updatedAt", "desc")
+      .limit(50)
+      .get();
+    const tasks = snapshot.docs.map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        ...data,
+        createdAt: data.createdAt?.toDate?.()?.toISOString?.() ?? null,
+        updatedAt: data.updatedAt?.toDate?.()?.toISOString?.() ?? null
+      };
+    });
+    return Response.json({ tasks });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const user = await requireUser(request);
+    const input = returnTaskInputSchema.parse(await request.json());
+    const ref = getAdminDb().collection("returnTasks").doc();
+    await ref.set({
+      userId: user.uid,
+      input,
+      title: input.title,
+      platform: input.platform,
+      status: "draft",
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp()
+    });
+    return Response.json({ taskId: ref.id }, { status: 201 });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

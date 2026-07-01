@@ -1,0 +1,32 @@
+{
+  "name": "return-task-coach",
+  "version": "0.2.0",
+  "private": true,
+  "description": "AI 반품 태스크 코치 MVP - 설문 진단, 반품 시나리오, 실시간 텍스트 코칭, Polar 결제",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@polar-sh/nextjs": "0.9.6",
+    "@polar-sh/sdk": "0.48.1",
+    "firebase": "12.15.0",
+    "firebase-admin": "14.1.0",
+    "next": "16.2.9",
+    "openai": "6.45.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.0.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
