@@ -5,6 +5,7 @@ import { calculateReturnScore } from "@/lib/return-score";
 import { returnTaskInputSchema, diagnosisAiSchema, diagnosisAiJsonSchema } from "@/lib/task-schema";
 import { getOpenAI, textModel } from "@/lib/openai";
 import { diagnosisSystemPrompt } from "@/lib/prompts";
+import { parseStructuredOutput } from "@/lib/ai-json";
 
 export const runtime = "nodejs";
 
@@ -29,7 +30,7 @@ export async function POST(request: Request, context: { params: Promise<{ taskId
         }
       }
     });
-    const ai = diagnosisAiSchema.parse(JSON.parse(response.output_text));
+    const ai = parseStructuredOutput(diagnosisAiSchema, response.output_text, "AI 진단");
     const diagnosis = {
       ...score,
       ...ai,

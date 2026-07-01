@@ -1,10 +1,10 @@
-import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
 import { requireUser, errorResponse } from "@/lib/auth-server";
-import { consumeChatTurn, getOwnedTask, requireFeature } from "@/lib/task-store";
+import { getOwnedTask, recordChatReplyAndConsumeTurn, requireFeature } from "@/lib/task-store";
 import { getOpenAI, textModel } from "@/lib/openai";
 import { liveChatSystemPrompt } from "@/lib/prompts";
 import { chatReplyJsonSchema, chatReplySchema } from "@/lib/task-schema";
+import { parseStructuredOutput } from "@/lib/ai-json";
 
 const requestSchema = z.object({
   sellerMessage: z.string().trim().min(1).max(3000),
@@ -18,7 +18,7 @@ export async function POST(request: Request, context: { params: Promise<{ taskId
     const user = await requireUser(request);
     const { taskId } = await context.params;
     const payload = requestSchema.parse(await request.json());
-    const { ref, data } = await getOwnedTask(taskId, user.uid);
+    const { data } = await getOwnedTask(taskId, user.uid);
     await requireFeature(taskId, "chat");
 
     const response = await getOpenAI().responses.create({
@@ -40,16 +40,13 @@ export async function POST(request: Request, context: { params: Promise<{ taskId
         }
       }
     });
-    const reply = chatReplySchema.parse(JSON.parse(response.output_text));
-    const usage = await consumeChatTurn(taskId, user.uid);
-    await ref.collection("chatTurns").add({
+    const reply = parseStructuredOutput(chatReplySchema, response.output_text, "실시간 답변 코치");
+    const usage = await recordChatReplyAndConsumeTurn({
+      taskId,
       userId: user.uid,
       sellerMessage: payload.sellerMessage,
-      reply,
-      optionCode: usage.optionCode,
-      createdAt: FieldValue.serverTimestamp()
+      reply
     });
-    await ref.set({ status: "contacted", updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     return Response.json({ reply, remaining: usage.remaining });
   } catch (error) {
     return errorResponse(error);

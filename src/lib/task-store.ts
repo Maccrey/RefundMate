@@ -1,7 +1,8 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { HttpError } from "@/lib/auth-server";
-import type { PurchaseOption, } from "@/lib/polar-products";
+import type { PurchaseOption } from "@/lib/polar-products";
+import type { ChatReply } from "@/lib/task-schema";
 
 export async function getOwnedTask(taskId: string, userId: string) {
   const ref = getAdminDb().collection("returnTasks").doc(taskId);
@@ -80,22 +81,49 @@ export async function requireFeature(taskId: string, feature: "scenario" | "chat
   return entitlements;
 }
 
-export async function consumeChatTurn(taskId: string, userId: string) {
+export async function recordChatReplyAndConsumeTurn(input: {
+  taskId: string;
+  userId: string;
+  sellerMessage: string;
+  reply: ChatReply;
+}) {
   const db = getAdminDb();
-  const taskRef = db.collection("returnTasks").doc(taskId);
+  const taskRef = db.collection("returnTasks").doc(input.taskId);
   const entitlementCollection = taskRef.collection("entitlements");
+  const chatTurnRef = taskRef.collection("chatTurns").doc();
+
   return db.runTransaction(async (tx) => {
     const task = await tx.get(taskRef);
-    if (!task.exists || task.data()?.userId !== userId) throw new HttpError(403, "접근 권한이 없습니다.");
+    if (!task.exists || task.data()?.userId !== input.userId) throw new HttpError(403, "접근 권한이 없습니다.");
+
     const snapshots = await tx.get(entitlementCollection);
     const candidate = snapshots.docs.find((doc) => {
       const data = doc.data();
       return data.active && Number(data.chatTurnsGranted || 0) > Number(data.chatTurnsUsed || 0);
     });
     if (!candidate) throw new HttpError(402, "실시간 답변 코치 이용 횟수가 없습니다.");
+
     const data = candidate.data();
     const nextUsed = Number(data.chatTurnsUsed || 0) + 1;
-    tx.update(candidate.ref, { chatTurnsUsed: nextUsed, updatedAt: FieldValue.serverTimestamp() });
-    return { optionCode: candidate.id, remaining: Number(data.chatTurnsGranted || 0) - nextUsed };
+    tx.update(candidate.ref, {
+      chatTurnsUsed: nextUsed,
+      updatedAt: FieldValue.serverTimestamp()
+    });
+    tx.set(chatTurnRef, {
+      userId: input.userId,
+      sellerMessage: input.sellerMessage,
+      reply: input.reply,
+      optionCode: candidate.id,
+      createdAt: FieldValue.serverTimestamp()
+    });
+    tx.set(taskRef, {
+      status: "contacted",
+      updatedAt: FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    return {
+      optionCode: candidate.id,
+      remaining: Number(data.chatTurnsGranted || 0) - nextUsed
+    };
   });
 }
